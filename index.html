@@ -747,14 +747,14 @@ html, body {
   scroll-snap-type: x mandatory;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
-  padding: 0 calc(50% - 25px);
+  padding: 0 calc(50% - 40px);
 }
 
 .age-carousel::-webkit-scrollbar { display: none; }
 
 .age-item {
   flex-shrink: 0;
-  width: 50px;
+  width: 80px;
   height: 100%;
   display: flex;
   align-items: center;
@@ -1193,20 +1193,20 @@ for (let age = AGE_MIN; age <= AGE_MAX; age++) {
   ageCarousel.appendChild(item);
 }
 
+const ITEM_WIDTH = 80;
+
 // Scroll to default age on load
 function scrollToAge(age, smooth) {
   const index = age - AGE_MIN;
-  const itemWidth = 50;
-  const scrollPos = index * itemWidth;
+  const scrollPos = index * ITEM_WIDTH;
   ageCarousel.scrollTo({ left: scrollPos, behavior: smooth ? 'smooth' : 'auto' });
 }
 
 // Highlight the centered age item
 function updateActiveAge() {
   const center = ageCarousel.scrollLeft + ageCarousel.clientWidth / 2;
-  const itemWidth = 50;
-  const paddingLeft = ageCarousel.clientWidth / 2 - 25;
-  const index = Math.round((center - paddingLeft - 25) / itemWidth);
+  const paddingLeft = ageCarousel.clientWidth / 2 - 40;
+  const index = Math.round((center - paddingLeft - 40) / ITEM_WIDTH);
   const age = Math.max(AGE_MIN, Math.min(AGE_MAX, AGE_MIN + index));
 
   if (age !== selectedAge) {
@@ -1229,11 +1229,60 @@ ageCarousel.addEventListener('scroll', () => {
 });
 
 // Click on an age item to select it
+let isDragging = false;
 ageCarousel.addEventListener('click', (e) => {
+  if (isDragging) return;
   const item = e.target.closest('.age-item');
   if (item) {
     scrollToAge(parseInt(item.dataset.age), true);
   }
+});
+
+// Mouse drag support
+let dragStartX = 0;
+let dragScrollLeft = 0;
+
+ageCarousel.addEventListener('mousedown', (e) => {
+  isDragging = false;
+  dragStartX = e.pageX;
+  dragScrollLeft = ageCarousel.scrollLeft;
+  ageCarousel.style.scrollSnapType = 'none';
+  ageCarousel.style.cursor = 'grabbing';
+  e.preventDefault();
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (ageCarousel.style.cursor !== 'grabbing') return;
+  const dx = e.pageX - dragStartX;
+  if (Math.abs(dx) > 3) isDragging = true;
+  ageCarousel.scrollLeft = dragScrollLeft - dx;
+});
+
+document.addEventListener('mouseup', () => {
+  if (ageCarousel.style.cursor !== 'grabbing') return;
+  ageCarousel.style.cursor = '';
+  ageCarousel.style.scrollSnapType = 'x mandatory';
+  scrollToAge(selectedAge, true);
+});
+
+// Touch drag support
+let touchStartX = 0;
+let touchScrollLeft = 0;
+
+ageCarousel.addEventListener('touchstart', (e) => {
+  touchStartX = e.touches[0].pageX;
+  touchScrollLeft = ageCarousel.scrollLeft;
+  ageCarousel.style.scrollSnapType = 'none';
+}, { passive: true });
+
+ageCarousel.addEventListener('touchmove', (e) => {
+  const dx = e.touches[0].pageX - touchStartX;
+  ageCarousel.scrollLeft = touchScrollLeft - dx;
+}, { passive: true });
+
+ageCarousel.addEventListener('touchend', () => {
+  ageCarousel.style.scrollSnapType = 'x mandatory';
+  scrollToAge(selectedAge, true);
 });
 
 // Initial scroll
