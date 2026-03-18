@@ -681,6 +681,131 @@ html, body {
   opacity: 0.3;
 }
 
+/* Age selection page */
+.age-page {
+  position: absolute;
+  top: 102px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  background: var(--bg-primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.age-page.hidden {
+  opacity: 0;
+  transform: translateY(-30px);
+  pointer-events: none;
+}
+
+.age-title {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+}
+
+.age-carousel-wrapper {
+  position: relative;
+  width: 100%;
+  height: 120px;
+  overflow: hidden;
+}
+
+.age-carousel-wrapper::before,
+.age-carousel-wrapper::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 80px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.age-carousel-wrapper::before {
+  left: 0;
+  background: linear-gradient(to right, var(--bg-primary), transparent);
+}
+
+.age-carousel-wrapper::after {
+  right: 0;
+  background: linear-gradient(to left, var(--bg-primary), transparent);
+}
+
+.age-carousel {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 0 calc(50% - 25px);
+}
+
+.age-carousel::-webkit-scrollbar { display: none; }
+
+.age-item {
+  flex-shrink: 0;
+  width: 50px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  scroll-snap-align: center;
+  font-size: 32px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  opacity: 0.3;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  user-select: none;
+}
+
+.age-item.active {
+  font-size: 56px;
+  font-weight: 700;
+  color: var(--text-primary);
+  opacity: 1;
+}
+
+.age-selected {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  letter-spacing: -0.02em;
+}
+
+.age-continue-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 16px 40px;
+  background: var(--accent-blue);
+  color: var(--bg-white);
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  transition: background 0.15s, transform 0.15s;
+}
+
+.age-continue-btn:active {
+  transform: scale(0.96);
+  background: #1a4fd4;
+}
+
 /* Animations */
 @keyframes slideUp {
   from { opacity: 0; transform: translateY(30px); }
@@ -720,18 +845,31 @@ html, body {
     <button class="nav-btn" style="transform: scaleX(-1)">
       <svg width="24" height="24" fill="none" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
-    <div class="steps">
-      <div class="step completed">1</div>
-      <div class="step active">2. Pojištění</div>
-      <div class="step upcoming">3</div>
+    <div class="steps" id="stepIndicator">
+      <div class="step active" id="step1">1. Věk</div>
+      <div class="step upcoming" id="step2">2</div>
+      <div class="step upcoming" id="step3">3</div>
     </div>
     <button class="nav-btn">
       <svg width="24" height="24" fill="none" viewBox="0 0 24 24"><path d="M15.05 5A6 6 0 0 1 19 8.95M15.05 1A10 10 0 0 1 23 8.94M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92Z" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
   </div>
 
+  <!-- Age selection page -->
+  <div class="age-page" id="agePage">
+    <span class="age-title">Kolik je vám let?</span>
+    <div class="age-carousel-wrapper">
+      <div class="age-carousel" id="ageCarousel"></div>
+    </div>
+    <span class="age-selected" id="ageSelected">Zvolený věk: 30</span>
+    <button class="age-continue-btn" id="ageContinueBtn">
+      Pokračovat
+      <svg width="20" height="20" fill="none" viewBox="0 0 20 20"><path d="M7.5 5l5 5-5 5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+
   <!-- Main scrollable content -->
-  <div class="content" id="content">
+  <div class="content" id="content" style="display: none;">
     <div class="freq-bar">
       <button class="freq-btn" data-freq="quarterly">Čtvrtletní</button>
       <button class="freq-btn" data-freq="semiannual">Pololetní</button>
@@ -748,7 +886,7 @@ html, body {
   </div>
 
   <!-- Bottom tab bar -->
-  <div class="bottom-bar">
+  <div class="bottom-bar" id="bottomBar" style="display: none;">
     <button class="bottom-tab" data-sort="cheapest" id="tabCheapest">
       <svg class="tab-icon" width="24" height="24" fill="none" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span>Nejlevnější</span>
@@ -1032,6 +1170,96 @@ document.querySelectorAll('.bottom-tab').forEach(tab => {
 });
 
 renderCards();
+
+// ===== Age selection page =====
+const ageCarousel = document.getElementById('ageCarousel');
+const ageSelected = document.getElementById('ageSelected');
+const agePage = document.getElementById('agePage');
+const ageContinueBtn = document.getElementById('ageContinueBtn');
+const contentEl = document.getElementById('content');
+const bottomBar = document.getElementById('bottomBar');
+
+const AGE_MIN = 18;
+const AGE_MAX = 99;
+const AGE_DEFAULT = 30;
+let selectedAge = AGE_DEFAULT;
+
+// Generate age items
+for (let age = AGE_MIN; age <= AGE_MAX; age++) {
+  const item = document.createElement('div');
+  item.className = 'age-item';
+  item.textContent = age;
+  item.dataset.age = age;
+  ageCarousel.appendChild(item);
+}
+
+// Scroll to default age on load
+function scrollToAge(age, smooth) {
+  const index = age - AGE_MIN;
+  const itemWidth = 50;
+  const scrollPos = index * itemWidth;
+  ageCarousel.scrollTo({ left: scrollPos, behavior: smooth ? 'smooth' : 'auto' });
+}
+
+// Highlight the centered age item
+function updateActiveAge() {
+  const center = ageCarousel.scrollLeft + ageCarousel.clientWidth / 2;
+  const itemWidth = 50;
+  const paddingLeft = ageCarousel.clientWidth / 2 - 25;
+  const index = Math.round((center - paddingLeft - 25) / itemWidth);
+  const age = Math.max(AGE_MIN, Math.min(AGE_MAX, AGE_MIN + index));
+
+  if (age !== selectedAge) {
+    selectedAge = age;
+    ageSelected.textContent = `Zvolený věk: ${age}`;
+  }
+
+  ageCarousel.querySelectorAll('.age-item').forEach(item => {
+    item.classList.toggle('active', parseInt(item.dataset.age) === age);
+  });
+}
+
+let scrollTimeout;
+ageCarousel.addEventListener('scroll', () => {
+  updateActiveAge();
+  clearTimeout(scrollTimeout);
+  scrollTimeout = setTimeout(() => {
+    scrollToAge(selectedAge, true);
+  }, 100);
+});
+
+// Click on an age item to select it
+ageCarousel.addEventListener('click', (e) => {
+  const item = e.target.closest('.age-item');
+  if (item) {
+    scrollToAge(parseInt(item.dataset.age), true);
+  }
+});
+
+// Initial scroll
+requestAnimationFrame(() => {
+  scrollToAge(AGE_DEFAULT, false);
+  updateActiveAge();
+});
+
+// Continue button — transition to offers
+ageContinueBtn.addEventListener('click', () => {
+  agePage.classList.add('hidden');
+
+  // Update step indicator
+  const step1 = document.getElementById('step1');
+  const step2 = document.getElementById('step2');
+  step1.className = 'step completed';
+  step1.textContent = '1';
+  step2.className = 'step active';
+  step2.textContent = '2. Pojištění';
+
+  setTimeout(() => {
+    agePage.style.display = 'none';
+    contentEl.style.display = '';
+    bottomBar.style.display = '';
+  }, 400);
+});
 </script>
 </body>
 </html>
